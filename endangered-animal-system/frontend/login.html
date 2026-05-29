@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 濒危动物保护系统</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .tab-container {
+            display: flex;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .tab-btn {
+            flex: 1;
+            padding: 15px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .tab-btn:hover {
+            color: #8B4513;
+            background: rgba(139, 69, 19, 0.05);
+        }
+        
+        .tab-btn.active {
+            color: #8B4513;
+            background: rgba(139, 69, 19, 0.1);
+        }
+        
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(135deg, #8B4513 0%, #5D3A1A 100%);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .register-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #555;
+            font-size: 15px;
+        }
+        
+        .register-link a {
+            color: #8B4513;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        .register-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>濒危动物保护系统</h1>
+        <div class="form-box">
+            <!-- 选项卡切换 -->
+            <div class="tab-container">
+                <button class="tab-btn active" onclick="switchTab('user')">👤 用户登录</button>
+                <button class="tab-btn" onclick="switchTab('admin')">🔐 管理员登录</button>
+            </div>
+            
+            <!-- 用户登录 -->
+            <div id="userTab" class="tab-content active">
+                <input type="text" id="userUsername" placeholder="用户名">
+                <input type="password" id="userPassword" placeholder="密码">
+                <button onclick="userLogin()">登录</button>
+                <div class="register-link">
+                    还没有账号？<a href="#" onclick="goToRegister(); return false;">立即注册</a>
+                </div>
+            </div>
+            
+            <!-- 管理员登录 -->
+            <div id="adminTab" class="tab-content">
+                <input type="text" id="adminUsername" placeholder="管理员账号">
+                <input type="password" id="adminPassword" placeholder="密码">
+                <button onclick="adminLogin()">登录</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        let currentTab = 'user';
+
+        // 切换选项卡
+        function switchTab(tab) {
+            currentTab = tab;
+            
+            // 更新选项卡按钮状态
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // 更新内容显示
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(tab + 'Tab').classList.add('active');
+        }
+
+        // 用户登录
+        async function userLogin() {
+            const username = document.getElementById('userUsername').value.trim();
+            const password = document.getElementById('userPassword').value;
+            
+            if (!username || !password) {
+                alert('请输入用户名和密码');
+                return;
+            }
+
+            try {
+                const result = await api.login({username, password});
+                if (result.code === 200) {
+                    localStorage.setItem('currentUser', JSON.stringify(result.data));
+                    window.location.href = 'index.html';
+                } else {
+                    alert(result.message || '登录失败');
+                }
+            } catch (error) {
+                alert('登录失败：' + error.message);
+            }
+        }
+
+        // 管理员登录
+        async function adminLogin() {
+            const username = document.getElementById('adminUsername').value;
+            const password = document.getElementById('adminPassword').value;
+            
+            if (!username || !password) {
+                alert('请输入账号和密码');
+                return;
+            }
+
+            const result = await api.adminLogin({username, password});
+            if (result.code === 200) {
+                localStorage.setItem('adminUser', JSON.stringify(result.data));
+                window.location.href = 'admin.html';
+            } else {
+                alert(result.message || '登录失败');
+            }
+        }
+
+        // 跳转到注册页面
+        function goToRegister() {
+            window.location.href = 'register.html';
+        }
+
+        // 回车登录
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                if (currentTab === 'user') {
+                    userLogin();
+                } else {
+                    adminLogin();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

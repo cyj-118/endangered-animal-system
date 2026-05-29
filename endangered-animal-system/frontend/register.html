@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户注册 - 濒危动物保护系统</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>用户注册</h1>
+        <div class="form-box">
+            <input type="text" id="regUsername" placeholder="用户名（3-20个字符，字母数字下划线）" maxlength="20" onblur="validateUsername(this.value)" oninput="clearError('usernameError')">
+            <div id="usernameError" style="color:#f44336;font-size:12px;margin:-10px 0 10px 0;display:none;"></div>
+            
+            <input type="password" id="regPassword" placeholder="密码（至少6个字符）" minlength="6" onblur="validatePassword(this.value)" oninput="clearError('passwordError')">
+            <div id="passwordError" style="color:#f44336;font-size:12px;margin:-10px 0 10px 0;display:none;"></div>
+            
+            <input type="password" id="regPasswordConfirm" placeholder="确认密码" onblur="validatePasswordConfirm(document.getElementById('regPassword').value, this.value)" oninput="clearError('confirmError')">
+            <div id="confirmError" style="color:#f44336;font-size:12px;margin:-10px 0 10px 0;display:none;"></div>
+            
+            <input type="text" id="regNickname" placeholder="昵称（可选，最多20个字符）" maxlength="20">
+            
+            <input type="text" id="regAvatar" placeholder="头像URL（可选）">
+            
+            <input type="text" id="regInterests" placeholder="兴趣标签（可选，用逗号分隔，如：大熊猫,野生动物保护）">
+            
+            <div style="background:#e7f3ff;padding:10px;border-radius:5px;margin:10px 0;font-size:13px;border-left:4px solid #8B4513;">
+                <strong>📋 注册要求：</strong><br>
+                • 用户名：3-20个字符，只能包含字母、数字、下划线<br>
+                • 密码：至少6个字符<br>
+                • 昵称和兴趣标签为可选项
+            </div>
+            
+            <button onclick="register()">注册</button>
+            <button onclick="goToLogin()">返回登录</button>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        // 验证用户名
+        function validateUsername(username) {
+            const error = document.getElementById('usernameError');
+            if (!username) {
+                error.textContent = '用户名不能为空';
+                error.style.display = 'block';
+                return false;
+            }
+            if (username.length < 3 || username.length > 20) {
+                error.textContent = '用户名长度必须在3-20个字符之间';
+                error.style.display = 'block';
+                return false;
+            }
+            if (!/^[a-zA-Z0-9_]+$/.test(username)) {
+                error.textContent = '用户名只能包含字母、数字和下划线';
+                error.style.display = 'block';
+                return false;
+            }
+            error.style.display = 'none';
+            return true;
+        }
+
+        // 验证密码
+        function validatePassword(password) {
+            const error = document.getElementById('passwordError');
+            if (!password) {
+                error.textContent = '密码不能为空';
+                error.style.display = 'block';
+                return false;
+            }
+            if (password.length < 6) {
+                error.textContent = '密码长度至少6个字符';
+                error.style.display = 'block';
+                return false;
+            }
+            error.style.display = 'none';
+            return true;
+        }
+
+        // 验证确认密码
+        function validatePasswordConfirm(password, confirm) {
+            const error = document.getElementById('confirmError');
+            if (!confirm) {
+                error.textContent = '请确认密码';
+                error.style.display = 'block';
+                return false;
+            }
+            if (password !== confirm) {
+                error.textContent = '两次输入的密码不一致';
+                error.style.display = 'block';
+                return false;
+            }
+            error.style.display = 'none';
+            return true;
+        }
+
+        // 清除错误提示
+        function clearError(errorId) {
+            document.getElementById(errorId).style.display = 'none';
+        }
+
+        // 注册
+        async function register() {
+            const username = document.getElementById('regUsername').value;
+            const password = document.getElementById('regPassword').value;
+            const passwordConfirm = document.getElementById('regPasswordConfirm').value;
+            const nickname = document.getElementById('regNickname').value;
+            const avatar = document.getElementById('regAvatar').value;
+            const interests = document.getElementById('regInterests').value;
+
+            // 验证
+            if (!validateUsername(username)) return;
+            if (!validatePassword(password)) return;
+            if (!validatePasswordConfirm(password, passwordConfirm)) return;
+
+            const userData = {
+                username,
+                password,
+                nickname: nickname || username,
+                avatar: avatar || 'https://via.placeholder.com/100',
+                interests: interests || ''
+            };
+
+            const result = await api.register(userData);
+            if (result.code === 200) {
+                alert('注册成功！请登录');
+                window.location.href = 'login.html';
+            } else {
+                alert(result.message || '注册失败');
+            }
+        }
+
+        // 返回登录
+        function goToLogin() {
+            window.location.href = 'login.html';
+        }
+
+        // 回车注册
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                register();
+            }
+        });
+    </script>
+</body>
+</html>

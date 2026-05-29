@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理员登录 - 濒危动物保护系统</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>濒危动物保护系统</h1>
+        <div class="form-box">
+            <h2>管理员登录</h2>
+            <input type="text" id="adminUsername" placeholder="管理员账号">
+            <input type="password" id="adminPassword" placeholder="密码">
+            <button onclick="adminLogin()">登录</button>
+            <button onclick="goToUserLogin()" style="background: #A0522D;">用户登录入口</button>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        async function adminLogin() {
+            const username = document.getElementById('adminUsername').value;
+            const password = document.getElementById('adminPassword').value;
+            
+            if (!username || !password) {
+                alert('请输入账号和密码');
+                return;
+            }
+
+            const result = await api.adminLogin({username, password});
+            if (result.code === 200) {
+                localStorage.setItem('adminUser', JSON.stringify(result.data));
+                window.location.href = 'admin.html';
+            } else {
+                alert(result.message || '登录失败');
+            }
+        }
+
+        function goToUserLogin() {
+            window.location.href = 'login.html';
+        }
+
+        // 回车登录
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                adminLogin();
+            }
+        });
+    </script>
+</body>
+</html>
